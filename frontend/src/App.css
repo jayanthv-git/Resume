@@ -1755,7 +1755,10 @@
   .dashboard-cta {
     align-items: flex-start;
     flex-direction: column;
-    padding
+    padding: 24px;
+  }
+}
+
 /* Create Job Page */
 
 .create-job-container {
