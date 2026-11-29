@@ -1,5 +1,5 @@
 services:
-  # TalentIQ Backend Web Service
+  # TalentIQ Backend Web Service (FastAPI + PostgreSQL)
   - type: web
     name: talentiq-backend
     runtime: python
@@ -15,7 +15,10 @@ services:
           name: talentiq-db
           property: connectionString
       - key: FRONTEND_ORIGINS
-        sync: false # Set to your deployed frontend URL or comma-separated URLs
+        fromService:
+          type: web
+          name: talentiq-frontend
+          property: host
       - key: SCREENING_PROVIDER
         value: local
       - key: COOKIE_SECURE
@@ -24,6 +27,24 @@ services:
         value: talentiq_session
       - key: CSRF_COOKIE_NAME
         value: talentiq_csrf
+
+  # TalentIQ Frontend (Static Site React/Vite)
+  - type: web
+    name: talentiq-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: talentiq-backend
+          property: host
 
 databases:
   - name: talentiq-db

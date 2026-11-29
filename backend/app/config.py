@@ -33,7 +33,16 @@ class Settings(BaseSettings):
     @classmethod
     def parse_origins(cls, value):
         if isinstance(value, str):
-            return [origin.strip() for origin in value.split(",") if origin.strip()]
+            origins = []
+            for item in value.split(","):
+                item = item.strip()
+                if not item:
+                    continue
+                if not item.startswith("http://") and not item.startswith("https://"):
+                    origins.append(f"https://{item}")
+                else:
+                    origins.append(item)
+            return origins
         return value
 
 
