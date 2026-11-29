@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -17,6 +18,7 @@ class Settings(BaseSettings):
     csrf_cookie_name: str = "talentiq_csrf"
     session_ttl_hours: int = 168
     cookie_secure: bool = False
+    cookie_samesite: Literal["lax", "strict", "none"] = "lax"
     upload_dir: Path = BACKEND_DIR / "uploads"
     max_upload_bytes: int = 5 * 1024 * 1024
     screening_provider: str = "local"
@@ -43,6 +45,13 @@ class Settings(BaseSettings):
                 else:
                     origins.append(item)
             return origins
+        return value
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def use_installed_postgres_driver(cls, value):
+        if isinstance(value, str) and value.startswith("postgresql://"):
+            return value.replace("postgresql://", "postgresql+psycopg://", 1)
         return value
 
 

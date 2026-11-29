@@ -44,19 +44,20 @@ def create_session(db: Session, user: User, request: Request, response: Response
     db.commit()
     cookie_options = {
         "secure": settings.cookie_secure,
-        "samesite": "lax",
+        "samesite": settings.cookie_samesite,
         "max_age": settings.session_ttl_hours * 3600,
         "path": "/",
     }
     response.set_cookie(settings.session_cookie_name, token, httponly=True, **cookie_options)
     response.set_cookie(settings.csrf_cookie_name, csrf_token, httponly=False, **cookie_options)
-    return record
+    return csrf_token
 
 
 def clear_session_cookies(response: Response):
     settings = get_settings()
-    response.delete_cookie(settings.session_cookie_name, path="/")
-    response.delete_cookie(settings.csrf_cookie_name, path="/")
+    cookie_options = {"path": "/", "secure": settings.cookie_secure, "samesite": settings.cookie_samesite}
+    response.delete_cookie(settings.session_cookie_name, **cookie_options)
+    response.delete_cookie(settings.csrf_cookie_name, **cookie_options)
 
 
 def resolve_session(db: Session, request: Request) -> UserSession | None:

@@ -18,6 +18,7 @@ def test_registration_hashes_password_restores_session_and_prevents_duplicates(c
     response = register(client)
     assert response.status_code == 201
     assert response.json()["data"]["user"]["role"] == "RECRUITER"
+    assert response.json()["data"]["csrfToken"] == client.cookies.get("talentiq_csrf")
     assert client.get("/api/auth/me").status_code == 200
     with SessionLocal() as db:
         user = db.scalar(select(User).where(User.email == "person@example.com"))

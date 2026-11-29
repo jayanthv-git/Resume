@@ -30,7 +30,7 @@ def set_csrf_cookie(response: Response):
         token,
         httponly=False,
         secure=settings.cookie_secure,
-        samesite="lax",
+        samesite=settings.cookie_samesite,
         max_age=3600,
         path="/",
     )
@@ -61,8 +61,8 @@ def register(role: UserRole, payload: RegisterRequest, request: Request, respons
         db.rollback()
         raise HTTPException(status_code=409, detail="An account with this email already exists.")
     db.refresh(user)
-    create_session(db, user, request, response)
-    return {"data": {"user": user_dict(user)}}
+    csrf_token = create_session(db, user, request, response)
+    return {"data": {"user": user_dict(user), "csrfToken": csrf_token}}
 
 
 def login(role: UserRole, payload: LoginRequest, request: Request, response: Response, db: Session):
@@ -72,8 +72,8 @@ def login(role: UserRole, payload: LoginRequest, request: Request, response: Res
     user = db.scalar(select(User).where(User.email == str(payload.email).strip().lower(), User.role == role))
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password.")
-    create_session(db, user, request, response)
-    return {"data": {"user": user_dict(user)}}
+    csrf_token = create_session(db, user, request, response)
+    return {"data": {"user": user_dict(user), "csrfToken": csrf_token}}
 
 
 @router.post("/recruiter/register", status_code=status.HTTP_201_CREATED)
