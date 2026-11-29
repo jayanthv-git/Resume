@@ -27,9 +27,9 @@ const features = [
 ];
 
 const candidates = [
-  { initials: "AM", name: "Alex Morgan", role: "Frontend Engineer", score: 94 },
-  { initials: "JL", name: "Jordan Lee", role: "Software Engineer", score: 87 },
-  { initials: "TC", name: "Taylor Chen", role: "UI Engineer", score: 79 },
+  { initials: "01", name: "Candidate 01", role: "Frontend Engineer", score: 94 },
+  { initials: "02", name: "Candidate 02", role: "Software Engineer", score: 87 },
+  { initials: "03", name: "Candidate 03", role: "UI Engineer", score: 79 },
 ];
 
 function Home() {
@@ -38,10 +38,7 @@ function Home() {
       <header className="site-header">
         <Link to="/" className="brand" aria-label="TalentIQ home">
           <span className="brand-mark">T</span>
-          <span>
-            <span className="brand-name">TalentIQ</span>
-            <span className="brand-caption">AI RESUME SCREENING</span>
-          </span>
+          <span className="brand-name">TalentIQ</span>
         </Link>
 
         <nav className="main-nav" aria-label="Main navigation">
@@ -69,11 +66,7 @@ function Home() {
               AI-POWERED RECRUITING
             </div>
 
-            <h1>
-              Find your next
-              <br />
-              great hire<span className="gradient-text">. Faster.</span>
-            </h1>
+            <h1>AI resume screening <span className="gradient-text">for hiring teams</span></h1>
 
             <p className="hero-description">
               Screen resumes efficiently, compare candidate skills, and help
@@ -114,11 +107,11 @@ function Home() {
                 <div className="dashboard-heading">
                   <div>
                     <p className="mini-label">YOUR CANDIDATES</p>
-                    <h2>Candidate matches</h2>
+                    <p className="dashboard-title">Candidate matches</p>
                   </div>
                   <div className="total-badge">
                     <span className="total-number">03</span>
-                    <span>sample profiles</span>
+                    <span>profiles</span>
                   </div>
                 </div>
 
@@ -146,7 +139,7 @@ function Home() {
                       </div>
                       <div className="candidate-score">
                         <strong>{candidate.score}%</strong>
-                        <span>sample score</span>
+                        <span>match preview</span>
                       </div>
                     </div>
                   ))}
@@ -173,12 +166,12 @@ function Home() {
           <span className="section-eyebrow">GET STARTED WITH TALENTIQ</span>
 
           <h2 style={{ fontSize: "clamp(28px, 4vw, 38px)", margin: "16px 0" }}>
-            How would you like to use TalentIQ?
+            Recruiter and applicant portals
           </h2>
 
           <p
             style={{
-              color: "#64748b",
+              color: "#334155",
               maxWidth: "580px",
               margin: "0 auto 36px",
               lineHeight: 1.7,
@@ -223,11 +216,11 @@ function Home() {
                 💼
               </div>
 
-              <h3 style={{ fontSize: "23px", margin: "0 0 12px" }}>
+              <h3 style={{ fontSize: "20px", margin: "0 0 12px" }}>
                 Recruiter Portal
               </h3>
 
-              <p style={{ color: "#64748b", lineHeight: 1.7 }}>
+              <p style={{ color: "#334155", lineHeight: 1.7 }}>
                 Manage job postings, review applicant resumes, compare skills,
                 and organize your recruitment process.
               </p>
@@ -275,11 +268,11 @@ function Home() {
                 👩‍💻
               </div>
 
-              <h3 style={{ fontSize: "23px", margin: "0 0 12px" }}>
+              <h3 style={{ fontSize: "20px", margin: "0 0 12px" }}>
                 Job Applicant Portal
               </h3>
 
-              <p style={{ color: "#64748b", lineHeight: 1.7 }}>
+              <p style={{ color: "#334155", lineHeight: 1.7 }}>
                 Discover job opportunities, upload your resume, apply for
                 positions, and track your applications.
               </p>
@@ -339,7 +332,7 @@ function Home() {
         <section className="workflow-section" id="how-it-works">
           <div className="workflow-copy">
             <span className="section-eyebrow">A CLEARER WORKFLOW</span>
-            <h2>From job requirements to a focused shortlist.</h2>
+            <h2>A focused shortlist for every open role.</h2>
             <p>
               Organize screening in a few straightforward steps while keeping
               recruiters in control of hiring decisions.

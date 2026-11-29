@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import { GuestRoute, ProtectedRoute } from "./components/ProtectedRoute";
 
 import Home from "./pages/Home";
 
@@ -24,53 +26,53 @@ import NotFound from "./pages/NotFound";
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
+      <AuthProvider><Routes>
         {/* Home page */}
         <Route path="/" element={<Home />} />
 
         {/* Recruiter portal */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/login" element={<GuestRoute role="RECRUITER"><Login /></GuestRoute>} />
+        <Route path="/register" element={<GuestRoute role="RECRUITER"><Register /></GuestRoute>} />
+        <Route path="/dashboard" element={<ProtectedRoute role="RECRUITER"><Dashboard /></ProtectedRoute>} />
 
         {/* Recruiter job management */}
-        <Route path="/jobs" element={<AllJobs />} />
-        <Route path="/jobs/new" element={<CreateJob />} />
-        <Route path="/jobs/:jobId" element={<JobDetails />} />
+        <Route path="/jobs" element={<ProtectedRoute role="RECRUITER"><AllJobs /></ProtectedRoute>} />
+        <Route path="/jobs/new" element={<ProtectedRoute role="RECRUITER"><CreateJob /></ProtectedRoute>} />
+        <Route path="/jobs/:jobId" element={<ProtectedRoute role="RECRUITER"><JobDetails /></ProtectedRoute>} />
         <Route
           path="/jobs/:jobId/results"
-          element={<ScreeningResults />}
+          element={<ProtectedRoute role="RECRUITER"><ScreeningResults /></ProtectedRoute>}
         />
 
         {/* Candidate details for recruiters */}
         <Route
           path="/candidates/:candidateId"
-          element={<CandidateDetails />}
+          element={<ProtectedRoute role="RECRUITER"><CandidateDetails /></ProtectedRoute>}
         />
 
         {/* Applicant portal: authentication */}
         <Route
           path="/applicant/login"
-          element={<ApplicantLogin />}
+          element={<GuestRoute role="APPLICANT"><ApplicantLogin /></GuestRoute>}
         />
         <Route
           path="/applicant/register"
-          element={<ApplicantRegister />}
+          element={<GuestRoute role="APPLICANT"><ApplicantRegister /></GuestRoute>}
         />
 
         {/* Applicant portal: dashboard and job search */}
         <Route
           path="/applicant/dashboard"
-          element={<ApplicantDashboard />}
+          element={<ProtectedRoute role="APPLICANT"><ApplicantDashboard /></ProtectedRoute>}
         />
         <Route
           path="/applicant/jobs"
-          element={<ApplicantJobs />}
+          element={<ProtectedRoute role="APPLICANT"><ApplicantJobs /></ProtectedRoute>}
         />
 
         {/* Unknown URLs */}
         <Route path="*" element={<NotFound />} />
-      </Routes>
+      </Routes></AuthProvider>
     </BrowserRouter>
   );
 }

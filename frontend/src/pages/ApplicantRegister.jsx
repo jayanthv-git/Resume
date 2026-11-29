@@ -1,153 +1,33 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Notice } from "../components/States";
+import { useAuth } from "../context/AuthContext";
+import { AuthField, AuthPage } from "./Login";
 
-function ApplicantRegister() {
-  function handleSubmit(event) {
+export default function ApplicantRegister() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+  const [values, setValues] = useState({ fullName: "", email: "", password: "", confirmPassword: "" });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const change = (name) => (event) => { setValues({ ...values, [name]: event.target.value }); setError(""); };
+  async function submit(event) {
     event.preventDefault();
-
-    alert(
-      "Your registration form is working as a demo. Account creation will be connected to the backend later."
-    );
+    if (values.password.length < 8) return setError("Password must contain at least 8 characters.");
+    if (values.password !== values.confirmPassword) return setError("Passwords do not match.");
+    setLoading(true);
+    try { await register("APPLICANT", { full_name: values.fullName.trim(), email: values.email.trim(), password: values.password, confirm_password: values.confirmPassword }); navigate("/applicant/dashboard", { replace: true }); }
+    catch (err) { setError(err.message); } finally { setLoading(false); }
   }
-
-  return (
-    <main
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "24px",
-        background: "#f4f7fb",
-        fontFamily: "Inter, system-ui, sans-serif",
-      }}
-    >
-      <section
-        style={{
-          width: "100%",
-          maxWidth: "460px",
-          padding: "36px",
-          borderRadius: "18px",
-          background: "#ffffff",
-          boxShadow: "0 12px 40px rgba(20, 33, 61, 0.08)",
-        }}
-      >
-        <Link
-          to="/"
-          style={{
-            color: "#2563eb",
-            textDecoration: "none",
-            fontWeight: "700",
-          }}
-        >
-          ← Back to TalentIQ
-        </Link>
-
-        <h1 style={{ marginTop: "28px", marginBottom: "8px" }}>
-          Create your applicant account
-        </h1>
-
-        <p style={{ color: "#64748b", marginBottom: "28px" }}>
-          Join TalentIQ and start exploring job opportunities.
-        </p>
-
-        <form onSubmit={handleSubmit}>
-          <label
-            htmlFor="fullName"
-            style={{ display: "block", marginBottom: "8px", fontWeight: "600" }}
-          >
-            Full name
-          </label>
-
-          <input
-            id="fullName"
-            type="text"
-            placeholder="Your full name"
-            required
-            style={{
-              width: "100%",
-              padding: "12px",
-              marginBottom: "18px",
-              border: "1px solid #cbd5e1",
-              borderRadius: "8px",
-            }}
-          />
-
-          <label
-            htmlFor="email"
-            style={{ display: "block", marginBottom: "8px", fontWeight: "600" }}
-          >
-            Email address
-          </label>
-
-          <input
-            id="email"
-            type="email"
-            placeholder="you@example.com"
-            required
-            style={{
-              width: "100%",
-              padding: "12px",
-              marginBottom: "18px",
-              border: "1px solid #cbd5e1",
-              borderRadius: "8px",
-            }}
-          />
-
-          <label
-            htmlFor="password"
-            style={{ display: "block", marginBottom: "8px", fontWeight: "600" }}
-          >
-            Password
-          </label>
-
-          <input
-            id="password"
-            type="password"
-            placeholder="Create a password"
-            minLength={8}
-            required
-            style={{
-              width: "100%",
-              padding: "12px",
-              marginBottom: "24px",
-              border: "1px solid #cbd5e1",
-              borderRadius: "8px",
-            }}
-          />
-
-          <button
-            type="submit"
-            style={{
-              width: "100%",
-              padding: "13px",
-              border: "none",
-              borderRadius: "8px",
-              background: "#2563eb",
-              color: "#ffffff",
-              fontWeight: "700",
-              fontSize: "16px",
-            }}
-          >
-            Create Account
-          </button>
-        </form>
-
-        <p style={{ textAlign: "center", color: "#64748b", marginTop: "24px" }}>
-          Already registered?{" "}
-          <Link
-            to="/applicant/login"
-            style={{ color: "#2563eb", fontWeight: "600" }}
-          >
-            Sign in
-          </Link>
-        </p>
-
-        <p style={{ textAlign: "center", fontSize: "12px", color: "#94a3b8" }}>
-          Demo page — account creation is not connected to the backend yet.
-        </p>
-      </section>
-    </main>
-  );
+  return <AuthPage portal="Applicant portal" title="Create your account" subtitle="Apply to open roles and keep every application in one place.">
+    <form onSubmit={submit} className="auth-form">
+      <AuthField id="applicant-name" label="Full name" autoComplete="name" value={values.fullName} onChange={change("fullName")} />
+      <AuthField id="applicant-register-email" label="Email address" type="email" autoComplete="email" value={values.email} onChange={change("email")} />
+      <AuthField id="applicant-register-password" label="Password" type="password" minLength="8" autoComplete="new-password" value={values.password} onChange={change("password")} />
+      <AuthField id="applicant-register-confirm" label="Confirm password" type="password" minLength="8" autoComplete="new-password" value={values.confirmPassword} onChange={change("confirmPassword")} />
+      {error && <Notice type="error">{error}</Notice>}
+      <button className="btn btn-primary auth-submit" disabled={loading}>{loading ? "Creating account…" : "Create account"}</button>
+    </form>
+    <p className="auth-switch">Already registered? <Link to="/applicant/login">Sign in</Link></p>
+  </AuthPage>;
 }
-
-export default ApplicantRegister;

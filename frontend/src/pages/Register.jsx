@@ -1,193 +1,40 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import "../App.css";
+import { Link, useNavigate } from "react-router-dom";
+import { Notice } from "../components/States";
+import { useAuth } from "../context/AuthContext";
+import { AuthField, AuthPage } from "./Login";
 
-function Register() {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    company: "",
-    password: "",
-    confirmPassword: "",
-  });
-
-  const [showPassword, setShowPassword] = useState(false);
+export default function Register() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+  const [values, setValues] = useState({ fullName: "", email: "", company: "", password: "", confirmPassword: "" });
+  const [show, setShow] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
+  const change = (name) => (event) => { setValues({ ...values, [name]: event.target.value }); setError(""); };
 
-  function handleChange(event) {
-    const { name, value } = event.target;
-
-    setFormData((previousData) => ({
-      ...previousData,
-      [name]: value,
-    }));
-
-    setError("");
-    setSuccess("");
-  }
-
-  function handleSubmit(event) {
+  async function submit(event) {
     event.preventDefault();
-    setError("");
-    setSuccess("");
-
-    if (
-      !formData.fullName.trim() ||
-      !formData.email.trim() ||
-      !formData.company.trim() ||
-      !formData.password ||
-      !formData.confirmPassword
-    ) {
-      setError("Please fill in all fields.");
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-
-    if (formData.password.length < 8) {
-      setError("Your password must contain at least 8 characters.");
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      setError("The passwords do not match.");
-      return;
-    }
-
-    setSuccess(
-      "Your form is valid! Account creation will be enabled when the backend is connected."
-    );
+    if (values.password.length < 8) return setError("Password must contain at least 8 characters.");
+    if (values.password !== values.confirmPassword) return setError("Passwords do not match.");
+    setLoading(true);
+    try {
+      await register("RECRUITER", { full_name: values.fullName.trim(), email: values.email.trim(), company: values.company.trim() || null, password: values.password, confirm_password: values.confirmPassword });
+      navigate("/dashboard", { replace: true });
+    } catch (err) { setError(err.message); } finally { setLoading(false); }
   }
 
-  return (
-    <main className="auth-page">
-      <Link to="/" className="auth-brand">
-        <span className="brand-mark">T</span>
-        <span>TalentIQ</span>
-      </Link>
-
-      <section className="auth-card register-card">
-        <div className="auth-heading">
-          <p className="auth-eyebrow">RECRUITER PORTAL</p>
-          <h1>Create your account</h1>
-          <p>Get started with smarter, faster resume screening.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="auth-form">
-          <div className="form-field">
-            <label htmlFor="register-name">Full name</label>
-            <input
-              id="register-name"
-              name="fullName"
-              type="text"
-              placeholder="Enter your full name"
-              autoComplete="name"
-              value={formData.fullName}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="register-email">Work email</label>
-            <input
-              id="register-email"
-              name="email"
-              type="email"
-              placeholder="you@company.com"
-              autoComplete="email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="register-company">Company name</label>
-            <input
-              id="register-company"
-              name="company"
-              type="text"
-              placeholder="Enter your company name"
-              autoComplete="organization"
-              value={formData.company}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="register-password">Password</label>
-            <input
-              id="register-password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              placeholder="At least 8 characters"
-              autoComplete="new-password"
-              value={formData.password}
-              onChange={handleChange}
-              minLength={8}
-              required
-            />
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="register-confirm-password">
-              Confirm password
-            </label>
-            <input
-              id="register-confirm-password"
-              name="confirmPassword"
-              type={showPassword ? "text" : "password"}
-              placeholder="Re-enter your password"
-              autoComplete="new-password"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              minLength={8}
-              required
-            />
-          </div>
-
-          <label className="password-toggle">
-            <input
-              type="checkbox"
-              checked={showPassword}
-              onChange={(event) => setShowPassword(event.target.checked)}
-            />
-            Show passwords
-          </label>
-
-          {error && (
-            <p className="auth-message" role="alert">
-              {error}
-            </p>
-          )}
-
-          {success && (
-            <p className="auth-success" role="status">
-              {success}
-            </p>
-          )}
-
-          <button type="submit" className="btn btn-primary auth-submit">
-            Create account
-          </button>
-        </form>
-
-        <p className="auth-switch">
-          Already have an account? <Link to="/login">Sign in</Link>
-        </p>
-      </section>
-
-      <p className="auth-footer">
-        Smart hiring starts with better insights.
-      </p>
-    </main>
-  );
+  return <AuthPage portal="Recruiter portal" title="Create your account" subtitle="Set up a workspace for jobs and candidate review.">
+    <form onSubmit={submit} className="auth-form">
+      <AuthField id="register-name" label="Full name" autoComplete="name" value={values.fullName} onChange={change("fullName")} />
+      <AuthField id="register-email" label="Work email" type="email" autoComplete="email" value={values.email} onChange={change("email")} />
+      <AuthField id="register-company" label="Company" autoComplete="organization" value={values.company} onChange={change("company")} />
+      <AuthField id="register-password" label="Password" type={show ? "text" : "password"} minLength="8" autoComplete="new-password" value={values.password} onChange={change("password")} />
+      <AuthField id="register-confirm" label="Confirm password" type={show ? "text" : "password"} minLength="8" autoComplete="new-password" value={values.confirmPassword} onChange={change("confirmPassword")} />
+      <label className="password-toggle"><input type="checkbox" checked={show} onChange={(event) => setShow(event.target.checked)} />Show passwords</label>
+      {error && <Notice type="error">{error}</Notice>}
+      <button className="btn btn-primary auth-submit" disabled={loading}>{loading ? "Creating account…" : "Create account"}</button>
+    </form>
+    <p className="auth-switch">Already registered? <Link to="/login">Sign in</Link></p>
+  </AuthPage>;
 }
-
-export default Register;

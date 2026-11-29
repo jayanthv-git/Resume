@@ -1,0 +1,42 @@
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+
+
+class Settings(BaseSettings):
+    app_name: str = "TalentIQ API"
+    environment: str = "development"
+    database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/talentiq"
+    frontend_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    session_cookie_name: str = "talentiq_session"
+    csrf_cookie_name: str = "talentiq_csrf"
+    session_ttl_hours: int = 168
+    cookie_secure: bool = False
+    upload_dir: Path = BACKEND_DIR / "uploads"
+    max_upload_bytes: int = 5 * 1024 * 1024
+    screening_provider: str = "local"
+    login_rate_limit: int = 10
+    login_rate_window_seconds: int = 900
+
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    @field_validator("frontend_origins", mode="before")
+    @classmethod
+    def parse_origins(cls, value):
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

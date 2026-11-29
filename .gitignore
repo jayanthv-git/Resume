@@ -8,6 +8,7 @@ venv/
 # Frontend
 node_modules/
 dist/
+.taste-skill/
 
 # IDE and operating system
 .vscode/
