@@ -1,9 +1,9 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     app_name: str = "TalentIQ API"
     environment: str = "development"
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/talentiq"
-    frontend_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    frontend_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     session_cookie_name: str = "talentiq_session"
     csrf_cookie_name: str = "talentiq_csrf"
     session_ttl_hours: int = 168
