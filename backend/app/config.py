@@ -1,5 +1,7 @@
 from functools import lru_cache
+import json
 from pathlib import Path
+from typing import Union
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -12,7 +14,7 @@ class Settings(BaseSettings):
     app_name: str = "TalentIQ API"
     environment: str = "development"
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/talentiq"
-    frontend_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    frontend_origins: Union[list[str], str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     session_cookie_name: str = "talentiq_session"
     csrf_cookie_name: str = "talentiq_csrf"
     session_ttl_hours: int = 168
@@ -29,10 +31,16 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    @field_validator("frontend_origins", mode="before")
+    @field_validator("frontend_origins", mode="after")
     @classmethod
     def parse_origins(cls, value):
         if isinstance(value, str):
+            try:
+                parsed = json.loads(value)
+                if isinstance(parsed, list):
+                    return [f"https://{x}" if not (x.startswith("http://") or x.startswith("https://")) else x for x in parsed]
+            except Exception:
+                pass
             origins = []
             for item in value.split(","):
                 item = item.strip()
@@ -43,6 +51,8 @@ class Settings(BaseSettings):
                 else:
                     origins.append(item)
             return origins
+        elif isinstance(value, list):
+            return [f"https://{x}" if not (x.startswith("http://") or x.startswith("https://")) else x for x in value]
         return value
 
 
