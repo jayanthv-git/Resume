@@ -1,6 +1,7 @@
 const rawApiUrl = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
 const API_BASE = rawApiUrl.startsWith("http://") || rawApiUrl.startsWith("https://") ? rawApiUrl : `https://${rawApiUrl}`;
 const API_URL = API_BASE.endsWith("/api") ? API_BASE : `${API_BASE}/api`;
+let csrfToken = "";
 
 export class ApiError extends Error {
   constructor(message, status, details = []) {
@@ -17,9 +18,13 @@ function cookie(name) {
 }
 
 async function ensureCsrf() {
-  if (!cookie("talentiq_csrf")) {
+  csrfToken = cookie("talentiq_csrf") || csrfToken;
+  if (!csrfToken) {
     const response = await fetch(`${API_URL}/auth/csrf`, { credentials: "include" });
     if (!response.ok) throw new ApiError("Could not initialize a secure session.", response.status);
+    const payload = await response.json();
+    csrfToken = payload?.data?.csrfToken || "";
+    if (!csrfToken) throw new ApiError("Could not initialize a secure session.", response.status);
   }
 }
 
@@ -28,11 +33,12 @@ async function request(path, options = {}) {
   if (!["GET", "HEAD", "OPTIONS"].includes(method)) await ensureCsrf();
   const headers = new Headers(options.headers || {});
   if (!(options.body instanceof FormData) && options.body !== undefined) headers.set("Content-Type", "application/json");
-  if (!["GET", "HEAD", "OPTIONS"].includes(method)) headers.set("X-CSRF-Token", cookie("talentiq_csrf"));
+  if (!["GET", "HEAD", "OPTIONS"].includes(method)) headers.set("X-CSRF-Token", cookie("talentiq_csrf") || csrfToken);
   const response = await fetch(`${API_URL}${path}`, { ...options, method, headers, credentials: "include" });
   if (response.status === 204) return null;
   const contentType = response.headers.get("content-type") || "";
   const payload = contentType.includes("application/json") ? await response.json() : null;
+  if (payload?.data?.csrfToken) csrfToken = payload.data.csrfToken;
   if (!response.ok) {
     const message = payload?.error?.message || payload?.detail || "The request could not be completed.";
     throw new ApiError(message, response.status, payload?.error?.details || []);
@@ -54,7 +60,11 @@ export const api = {
     me: () => request("/auth/me"),
     login: (role, values) => request(`/auth/${role.toLowerCase()}/login`, { method: "POST", body: JSON.stringify(values) }),
     register: (role, values) => request(`/auth/${role.toLowerCase()}/register`, { method: "POST", body: JSON.stringify(values) }),
-    logout: () => request("/auth/logout", { method: "POST" }),
+    logout: async () => {
+      const result = await request("/auth/logout", { method: "POST" });
+      csrfToken = "";
+      return result;
+    },
   },
   dashboard: (role) => request(`/dashboard/${role.toLowerCase()}`),
   jobs: {

@@ -179,6 +179,9 @@ Backend tests cover registration/login, bcrypt hashes, duplicate emails, CSRF, l
 
 ## Production notes
 
+- The production frontend is the Vercel project at `https://resume-peach-xi-90.vercel.app`; configure its root directory as `frontend`.
+- `render.yaml` provisions only the FastAPI backend and its PostgreSQL database. After the first Render deployment, set Vercel's `VITE_API_URL` to the backend's public `https://...onrender.com` URL and redeploy the frontend.
+- The backend CORS allowlist and cross-site cookie settings are already scoped to the production Vercel origin. Keep `COOKIE_SECURE=true` and `COOKIE_SAMESITE=none` while the frontend and API use different sites.
 - Run Alembic migrations as a release step before starting the API.
 - Serve `frontend/dist/` from a static host and set `VITE_API_URL` at build time.
 - Use HTTPS, `COOKIE_SECURE=true`, a fixed production origin, managed PostgreSQL, and durable private object storage.
