@@ -1,5 +1,8 @@
-const rawApiUrl = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
-const API_BASE = rawApiUrl.startsWith("http://") || rawApiUrl.startsWith("https://") ? rawApiUrl : `https://${rawApiUrl}`;
+const defaultApiUrl = import.meta.env.PROD ? "/api" : "http://localhost:8000";
+const rawApiUrl = (import.meta.env.VITE_API_URL || defaultApiUrl).replace(/\/$/, "");
+const API_BASE = rawApiUrl.startsWith("/") || rawApiUrl.startsWith("http://") || rawApiUrl.startsWith("https://")
+  ? rawApiUrl
+  : `https://${rawApiUrl}`;
 const API_URL = API_BASE.endsWith("/api") ? API_BASE : `${API_BASE}/api`;
 let csrfToken = "";
 
